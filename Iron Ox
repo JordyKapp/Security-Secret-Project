@@ -1,0 +1,1186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Iron Ox Protection | Unyielding Event Security</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=Exo+2:wght@300;400;500;600;700;800;900&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --blue:         #0A84FF;
+      --blue-bright:  #38A3FF;
+      --blue-glow:    rgba(10,132,255,0.18);
+      --blue-border:  rgba(10,132,255,0.28);
+      --blue-dim:     rgba(10,132,255,0.08);
+      --charcoal:     #0D0D10;
+      --charcoal-mid: #131318;
+      --charcoal-card:#18181F;
+      --charcoal-light:#1F1F28;
+      --charcoal-rim: #2A2A36;
+      --white:        #E8EAFA;
+      --muted:        #565670;
+      --muted-light:  #8080A0;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--charcoal);
+      color: var(--white);
+      overflow-x: hidden;
+      cursor: none;
+    }
+
+    /* ── CURSOR ── */
+    .cursor {
+      position: fixed; z-index: 9999; pointer-events: none;
+      width: 8px; height: 8px;
+      background: var(--blue-bright);
+      border-radius: 50%;
+      transform: translate(-50%,-50%);
+      transition: width .25s, height .25s;
+      box-shadow: 0 0 12px var(--blue), 0 0 24px rgba(10,132,255,.4);
+    }
+    .cursor-ring {
+      position: fixed; z-index: 9998; pointer-events: none;
+      width: 34px; height: 34px;
+      border: 1px solid rgba(10,132,255,.45);
+      border-radius: 50%;
+      transform: translate(-50%,-50%);
+      transition: width .3s, height .3s;
+    }
+
+    /* ── SCANLINE OVERLAY ── */
+    body::after {
+      content: ''; position: fixed; inset: 0; z-index: 1; pointer-events: none;
+      background: repeating-linear-gradient(
+        0deg, transparent, transparent 2px,
+        rgba(10,132,255,.012) 2px, rgba(10,132,255,.012) 4px
+      );
+    }
+
+    /* ── NAV ── */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 1.3rem 3.5rem;
+    }
+    nav::after {
+      content: ''; position: absolute; inset: 0; z-index: -1;
+      background: linear-gradient(to bottom, rgba(13,13,16,.98) 0%, transparent 100%);
+      backdrop-filter: blur(8px);
+    }
+    .nav-logo { display: flex; align-items: center; gap: .9rem; }
+    .nav-ox { font-size: 1.5rem; line-height: 1; filter: drop-shadow(0 0 8px var(--blue)); }
+    .nav-wordmark {
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 1.15rem; font-weight: 700; letter-spacing: .18em;
+      color: var(--white); text-transform: uppercase;
+    }
+    .nav-wordmark .blue { color: var(--blue-bright); }
+    .nav-links { display: flex; gap: 2.5rem; list-style: none; }
+    .nav-links a {
+      color: rgba(232,234,250,.35); text-decoration: none;
+      font-family: 'Rajdhani', sans-serif;
+      font-size: .78rem; font-weight: 600; letter-spacing: .18em;
+      text-transform: uppercase; transition: color .25s;
+      position: relative;
+    }
+    .nav-links a::after {
+      content: ''; position: absolute; bottom: -4px; left: 0; right: 0;
+      height: 1px; background: var(--blue);
+      box-shadow: 0 0 6px var(--blue);
+      transform: scaleX(0); transform-origin: left;
+      transition: transform .3s ease;
+    }
+    .nav-links a:hover { color: var(--blue-bright); }
+    .nav-links a:hover::after { transform: scaleX(1); }
+    .nav-cta {
+      font-family: 'Rajdhani', sans-serif;
+      font-size: .75rem; font-weight: 700; letter-spacing: .18em;
+      text-transform: uppercase; text-decoration: none;
+      color: var(--white); background: var(--blue);
+      padding: .65rem 1.8rem;
+      border: none; position: relative; overflow: hidden;
+      box-shadow: 0 0 20px rgba(10,132,255,.35);
+      clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 10px 100%, 0 calc(100% - 10px));
+      transition: background .25s, box-shadow .25s;
+    }
+    .nav-cta:hover {
+      background: var(--blue-bright);
+      box-shadow: 0 0 32px rgba(10,132,255,.6);
+    }
+
+    /* ── HERO ── */
+    #hero {
+      min-height: 100vh;
+      display: grid; grid-template-columns: 1fr 1fr;
+      position: relative; overflow: hidden;
+    }
+
+    /* hero left */
+    .hero-left {
+      display: flex; flex-direction: column; justify-content: center;
+      padding: 8rem 3.5rem 7rem;
+      position: relative; z-index: 2;
+    }
+
+    /* hero right — tech panel */
+    .hero-right { position: relative; overflow: hidden; background: var(--charcoal-mid); }
+
+    /* circuit board grid */
+    .hero-circuit {
+      position: absolute; inset: 0;
+      background-image:
+        linear-gradient(rgba(10,132,255,.07) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(10,132,255,.07) 1px, transparent 1px);
+      background-size: 48px 48px;
+    }
+    /* data stream lines */
+    .hero-streams {
+      position: absolute; inset: 0;
+      background: repeating-linear-gradient(
+        0deg, transparent, transparent 95px,
+        rgba(10,132,255,.06) 95px, rgba(10,132,255,.06) 96px
+      );
+    }
+    /* blue glow edge */
+    .hero-edge {
+      position: absolute; top: 0; left: 0; bottom: 0; width: 4px;
+      background: linear-gradient(to bottom,
+        transparent 0%, var(--blue) 30%, var(--blue-bright) 50%, var(--blue) 80%, transparent 100%
+      );
+      box-shadow: 0 0 18px var(--blue), 0 0 40px rgba(10,132,255,.3);
+    }
+    .hero-glow-radial {
+      position: absolute; inset: 0;
+      background: radial-gradient(ellipse 70% 65% at 55% 45%, rgba(10,132,255,.1) 0%, transparent 65%);
+    }
+    /* ox silhouette */
+    .hero-ox-bg {
+      position: absolute; inset: 0;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 20rem; opacity: .04;
+      animation: techPulse 4s ease-in-out infinite;
+      user-select: none;
+      filter: drop-shadow(0 0 30px var(--blue));
+    }
+    @keyframes techPulse {
+      0%,100% { opacity:.04; transform:scale(1); }
+      50%      { opacity:.07; transform:scale(1.02); }
+    }
+    /* HUD crest */
+    .hero-hud {
+      position: absolute; inset: 0;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      gap: 1.2rem; z-index: 2;
+    }
+    .hud-ring-outer {
+      width: 220px; height: 220px; border-radius: 50%;
+      border: 1px solid rgba(10,132,255,.25);
+      display: flex; align-items: center; justify-content: center;
+      position: relative;
+      animation: hudRotate 20s linear infinite;
+      box-shadow: 0 0 30px rgba(10,132,255,.15), inset 0 0 30px rgba(10,132,255,.05);
+    }
+    @keyframes hudRotate {
+      from { transform: rotate(0deg); }
+      to   { transform: rotate(360deg); }
+    }
+    .hud-ring-outer::before {
+      content: '';
+      position: absolute; inset: 12px; border-radius: 50%;
+      border: 1px solid rgba(10,132,255,.15);
+    }
+    .hud-ring-outer::after {
+      content: '';
+      position: absolute; inset: 24px; border-radius: 50%;
+      border: 1px dashed rgba(10,132,255,.1);
+    }
+    .hud-inner {
+      width: 140px; height: 140px; border-radius: 50%;
+      background: rgba(10,132,255,.08);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 4.5rem;
+      animation: hudRotate 20s linear infinite reverse;
+      box-shadow: 0 0 20px rgba(10,132,255,.2);
+    }
+    .hud-label {
+      font-family: 'Rajdhani', sans-serif;
+      font-size: .68rem; font-weight: 600; letter-spacing: .3em;
+      color: rgba(10,132,255,.6); text-transform: uppercase;
+    }
+    .hud-status {
+      font-family: 'Exo 2', sans-serif;
+      font-size: .6rem; font-weight: 500; letter-spacing: .2em;
+      color: rgba(10,132,255,.4);
+      display: flex; align-items: center; gap: .5rem;
+    }
+    .hud-dot {
+      width: 5px; height: 5px; border-radius: 50%;
+      background: var(--blue);
+      box-shadow: 0 0 8px var(--blue);
+      animation: blink 1.5s ease-in-out infinite;
+    }
+    @keyframes blink { 0%,100%{opacity:1;} 50%{opacity:.2;} }
+    .hero-ghost-word {
+      position: absolute; bottom: -1rem; right: -0.5rem;
+      font-family: 'Rajdhani', sans-serif; font-weight: 700;
+      font-size: 10rem; letter-spacing: .05em;
+      color: transparent;
+      -webkit-text-stroke: 1px rgba(10,132,255,.06);
+      user-select: none; line-height: 1;
+    }
+
+    /* hero text */
+    .hero-eyebrow {
+      display: flex; align-items: center; gap: 1rem; margin-bottom: 1.8rem;
+      animation: riseIn .7s .1s both;
+    }
+    .eyebrow-scan {
+      width: 36px; height: 2px;
+      background: linear-gradient(90deg, var(--blue), var(--blue-bright));
+      box-shadow: 0 0 8px var(--blue);
+      flex-shrink: 0; position: relative;
+    }
+    .eyebrow-scan::after {
+      content: '';
+      position: absolute; top: -3px; right: -3px;
+      width: 8px; height: 8px; border-radius: 50%;
+      background: var(--blue-bright);
+      box-shadow: 0 0 10px var(--blue);
+    }
+    .hero-eyebrow span {
+      font-family: 'Rajdhani', sans-serif;
+      font-size: .7rem; font-weight: 600;
+      letter-spacing: .28em; text-transform: uppercase; color: var(--blue-bright);
+    }
+
+    .hero-title {
+      font-family: 'Exo 2', sans-serif;
+      font-size: clamp(3.5rem, 7vw, 6.8rem);
+      font-weight: 900; line-height: .88;
+      margin-bottom: 2rem; text-transform: uppercase;
+      animation: riseIn .7s .22s both;
+    }
+    .ht-outline {
+      display: block; color: transparent;
+      -webkit-text-stroke: 1.5px rgba(232,234,250,.15);
+    }
+    .ht-solid  { display: block; color: var(--white); }
+    .ht-blue   {
+      display: block; color: var(--blue-bright);
+      text-shadow: 0 0 30px rgba(10,132,255,.5), 0 0 60px rgba(10,132,255,.2);
+    }
+
+    .hero-sub {
+      font-size: .98rem; color: var(--muted-light);
+      line-height: 1.8; font-weight: 300;
+      max-width: 420px; margin-bottom: 2.8rem;
+      animation: riseIn .7s .38s both;
+    }
+    .hero-btns {
+      display: flex; gap: 1rem; flex-wrap: wrap;
+      animation: riseIn .7s .52s both;
+    }
+    .btn-blue {
+      font-family: 'Rajdhani', sans-serif;
+      background: var(--blue); color: var(--white);
+      padding: .95rem 2.5rem; text-decoration: none;
+      font-size: .82rem; font-weight: 700; letter-spacing: .16em; text-transform: uppercase;
+      clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 12px 100%, 0 calc(100% - 12px));
+      box-shadow: 0 0 24px rgba(10,132,255,.35);
+      transition: background .25s, box-shadow .25s, transform .25s;
+    }
+    .btn-blue:hover {
+      background: var(--blue-bright);
+      box-shadow: 0 0 40px rgba(10,132,255,.6);
+      transform: translateY(-2px);
+    }
+    .btn-ghost {
+      font-family: 'Rajdhani', sans-serif;
+      border: 1px solid var(--blue-border); color: var(--blue-bright);
+      padding: .95rem 2.5rem; text-decoration: none;
+      font-size: .82rem; font-weight: 600; letter-spacing: .16em; text-transform: uppercase;
+      transition: border-color .25s, background .25s, box-shadow .25s;
+    }
+    .btn-ghost:hover {
+      border-color: var(--blue-bright); background: var(--blue-dim);
+      box-shadow: 0 0 20px rgba(10,132,255,.2);
+    }
+
+    /* stats strip */
+    .hero-stats {
+      position: absolute; bottom: 0; left: 0; right: 50%;
+      height: 5.5rem; display: flex;
+      border-top: 1px solid var(--blue-border);
+      z-index: 2;
+      animation: riseIn .7s .66s both;
+      background: rgba(13,13,16,.6);
+      backdrop-filter: blur(8px);
+    }
+    .stat-box {
+      flex: 1; display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      border-right: 1px solid rgba(10,132,255,.12);
+      position: relative; overflow: hidden;
+    }
+    .stat-box::after {
+      content: ''; position: absolute; bottom: 0; left: 0; right: 0;
+      height: 1px; background: var(--blue);
+      box-shadow: 0 0 8px var(--blue);
+      transform: scaleX(0); transform-origin: left;
+      transition: transform .5s ease;
+    }
+    .stat-box:hover::after { transform: scaleX(1); }
+    .stat-box:last-child { border-right: none; }
+    .stat-n {
+      font-family: 'Exo 2', sans-serif;
+      font-size: 1.55rem; font-weight: 800;
+      color: var(--blue-bright);
+      text-shadow: 0 0 16px rgba(10,132,255,.5);
+    }
+    .stat-l {
+      font-family: 'Rajdhani', sans-serif;
+      font-size: .6rem; font-weight: 600; color: var(--muted);
+      text-transform: uppercase; letter-spacing: .14em; margin-top: .15rem;
+    }
+
+    @keyframes riseIn {
+      from { opacity:0; transform:translateY(20px); }
+      to   { opacity:1; transform:none; }
+    }
+
+    /* ── MARQUEE ── */
+    .marquee-wrap {
+      overflow: hidden; padding: .75rem 0;
+      background: var(--charcoal-mid);
+      border-top: 1px solid var(--blue-border);
+      border-bottom: 1px solid var(--blue-border);
+      white-space: nowrap; position: relative;
+      box-shadow: 0 0 20px rgba(10,132,255,.1);
+    }
+    .marquee-track { display: inline-flex; animation: marquee 26s linear infinite; }
+    .m-item {
+      font-family: 'Rajdhani', sans-serif;
+      font-size: .85rem; font-weight: 700; letter-spacing: .24em;
+      color: var(--blue-bright); padding: 0 2rem; text-transform: uppercase;
+    }
+    .m-sep { color: rgba(10,132,255,.3); padding: 0 .3rem; font-size: .7rem; }
+    @keyframes marquee { from{transform:translateX(0);} to{transform:translateX(-50%);} }
+
+    /* ── SHARED ── */
+    .eyebrow { display: flex; align-items: center; gap: .9rem; margin-bottom: 1rem; }
+    .e-scan {
+      width: 26px; height: 1px;
+      background: linear-gradient(90deg, var(--blue), var(--blue-bright));
+      box-shadow: 0 0 6px var(--blue); flex-shrink: 0;
+      position: relative;
+    }
+    .e-scan::after {
+      content: ''; position: absolute; top: -2.5px; right: -2.5px;
+      width: 6px; height: 6px; border-radius: 50%;
+      background: var(--blue-bright); box-shadow: 0 0 8px var(--blue);
+    }
+    .eyebrow span {
+      font-family: 'Rajdhani', sans-serif;
+      font-size: .67rem; font-weight: 600;
+      letter-spacing: .24em; text-transform: uppercase; color: var(--blue-bright);
+    }
+    .s-title {
+      font-family: 'Exo 2', sans-serif;
+      font-size: clamp(2rem,4.2vw,3.8rem);
+      font-weight: 900; line-height: .9; text-transform: uppercase;
+    }
+    .s-outline { color: transparent; -webkit-text-stroke: 1.2px rgba(232,234,250,.15); }
+
+    /* ── SERVICES ── */
+    #services { padding: 7rem 3.5rem; }
+    .services-head {
+      display: flex; justify-content: space-between;
+      align-items: flex-end; margin-bottom: 4rem;
+    }
+    .services-sub {
+      font-size: .87rem; color: var(--muted-light);
+      line-height: 1.75; font-weight: 300;
+      max-width: 270px; text-align: right;
+    }
+    .services-grid {
+      display: grid; grid-template-columns: repeat(3,1fr);
+      gap: 1px; background: var(--charcoal-rim);
+    }
+    .sc {
+      background: var(--charcoal); padding: 2.8rem 2.2rem;
+      position: relative; overflow: hidden;
+      transition: background .3s;
+    }
+    .sc-pulse {
+      position: absolute; inset: 0;
+      background: radial-gradient(ellipse 80% 80% at 10% 10%, var(--blue-glow) 0%, transparent 60%);
+      opacity: 0; transition: opacity .45s;
+    }
+    .sc:hover { background: var(--charcoal-card); }
+    .sc:hover .sc-pulse { opacity: 1; }
+    .sc-num {
+      font-family: 'Exo 2', sans-serif; font-size: 4.5rem; font-weight: 900;
+      line-height: 1; color: rgba(10,132,255,.05);
+      position: absolute; top: .8rem; right: 1.2rem;
+      transition: color .35s, text-shadow .35s;
+    }
+    .sc:hover .sc-num {
+      color: rgba(10,132,255,.12);
+      text-shadow: 0 0 20px rgba(10,132,255,.2);
+    }
+    .sc-icon { font-size: 1.9rem; margin-bottom: 1.1rem; display: block; }
+    .sc-line {
+      width: 0; height: 1px;
+      background: linear-gradient(90deg, var(--blue), var(--blue-bright));
+      box-shadow: 0 0 8px var(--blue);
+      margin-bottom: 1.2rem; transition: width .45s ease;
+    }
+    .sc:hover .sc-line { width: 44px; }
+    .sc-name {
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 1.05rem; font-weight: 700;
+      letter-spacing: .08em; text-transform: uppercase;
+      margin-bottom: .8rem;
+    }
+    .sc-desc { color: var(--muted-light); font-size: .83rem; line-height: 1.7; font-weight: 300; }
+
+    /* ── STRENGTH ── */
+    #strength { display: grid; grid-template-columns: 1fr 1fr; min-height: 64vh; }
+    .strength-left {
+      background: var(--charcoal-mid); padding: 5.5rem 3.5rem;
+      display: flex; flex-direction: column; justify-content: center;
+      position: relative; overflow: hidden;
+    }
+    /* animated scan lines */
+    .scan-lines {
+      position: absolute; inset: 0;
+      background: repeating-linear-gradient(
+        0deg, transparent, transparent 3px,
+        rgba(10,132,255,.025) 3px, rgba(10,132,255,.025) 4px
+      );
+    }
+    .strength-glow {
+      position: absolute; top: -20%; left: -10%; width: 80%; height: 80%;
+      background: radial-gradient(circle, rgba(10,132,255,.12) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    .strength-big {
+      font-family: 'Exo 2', sans-serif;
+      font-size: clamp(2.8rem,5.8vw,5.2rem);
+      font-weight: 900; line-height: .86; text-transform: uppercase;
+      position: relative; z-index: 1;
+    }
+    .sb-white  { color: var(--white); display: block; }
+    .sb-blue   {
+      color: var(--blue-bright); display: block;
+      text-shadow: 0 0 30px rgba(10,132,255,.5), 0 0 60px rgba(10,132,255,.2);
+    }
+    .sb-ghost  { color: transparent; -webkit-text-stroke: 1px rgba(232,234,250,.1); display: block; }
+    .strength-ox-deco {
+      position: absolute; bottom: 1.5rem; right: 2rem;
+      font-size: 8rem; opacity: .06; z-index: 0;
+      user-select: none;
+      filter: drop-shadow(0 0 20px var(--blue));
+    }
+    /* HUD corner brackets */
+    .hud-corner {
+      position: absolute; width: 20px; height: 20px;
+    }
+    .hud-tl { top: 2rem; left: 2rem; border-top: 1px solid var(--blue); border-left: 1px solid var(--blue); box-shadow: -4px -4px 8px rgba(10,132,255,.2); }
+    .hud-tr { top: 2rem; right: 2rem; border-top: 1px solid var(--blue); border-right: 1px solid var(--blue); box-shadow: 4px -4px 8px rgba(10,132,255,.2); }
+    .hud-bl { bottom: 2rem; left: 2rem; border-bottom: 1px solid var(--blue); border-left: 1px solid var(--blue); box-shadow: -4px 4px 8px rgba(10,132,255,.2); }
+    .hud-br { bottom: 2rem; right: 2rem; border-bottom: 1px solid var(--blue); border-right: 1px solid var(--blue); box-shadow: 4px 4px 8px rgba(10,132,255,.2); }
+
+    .strength-right {
+      background: var(--charcoal-light); padding: 5.5rem 3.5rem;
+      display: flex; flex-direction: column; justify-content: center;
+    }
+    .strength-features { margin-top: 2.5rem; }
+    .sf {
+      display: flex; align-items: flex-start; gap: 1.2rem;
+      padding: 1.3rem 0; border-bottom: 1px solid var(--charcoal-rim);
+    }
+    .sf:first-child { border-top: 1px solid var(--charcoal-rim); }
+    .sf-icon {
+      width: 30px; height: 30px; flex-shrink: 0;
+      background: var(--blue-dim); border: 1px solid var(--blue-border);
+      display: flex; align-items: center; justify-content: center;
+      color: var(--blue-bright); font-size: .7rem;
+      font-family: 'Exo 2', sans-serif; font-weight: 700;
+      margin-top: 2px;
+      box-shadow: 0 0 10px rgba(10,132,255,.15);
+    }
+    .sf-text h4 {
+      font-family: 'Rajdhani', sans-serif;
+      font-size: .9rem; font-weight: 700;
+      letter-spacing: .06em; text-transform: uppercase; margin-bottom: .25rem;
+    }
+    .sf-text p { color: var(--muted-light); font-size: .82rem; line-height: 1.6; }
+
+    /* ── REVIEWS ── */
+    #reviews { padding: 7rem 3.5rem; background: var(--charcoal-mid); }
+    .reviews-header { margin-bottom: 4rem; }
+    .reviews-grid {
+      display: grid; grid-template-columns: repeat(auto-fit,minmax(300px,1fr));
+      gap: 1.5rem;
+    }
+    .rc {
+      background: var(--charcoal-card); padding: 2.5rem;
+      border: 1px solid var(--charcoal-rim);
+      position: relative; overflow: hidden;
+      transition: border-color .3s, box-shadow .3s, transform .3s;
+    }
+    .rc::before {
+      content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px;
+      background: linear-gradient(90deg, transparent, var(--blue), transparent);
+      opacity: 0; transition: opacity .3s;
+      box-shadow: 0 0 10px var(--blue);
+    }
+    .rc:hover {
+      border-color: var(--blue-border);
+      box-shadow: 0 0 24px rgba(10,132,255,.12);
+      transform: translateY(-3px);
+    }
+    .rc:hover::before { opacity: 1; }
+    .rc-badge {
+      display: inline-flex; align-items: center; gap: .5rem;
+      background: var(--blue-dim); border: 1px solid var(--blue-border);
+      color: var(--blue-bright);
+      font-family: 'Rajdhani', sans-serif;
+      font-size: .62rem; font-weight: 700; letter-spacing: .16em;
+      text-transform: uppercase; padding: .28rem .9rem; margin-bottom: 1.4rem;
+    }
+    .rc-stars {
+      color: var(--blue-bright); font-size: .88rem; margin-bottom: 1rem; letter-spacing: .12em;
+      text-shadow: 0 0 10px rgba(10,132,255,.4);
+    }
+    .rc-text {
+      font-size: .93rem; line-height: 1.8;
+      color: rgba(232,234,250,.6); font-weight: 300;
+      margin-bottom: 1.8rem; font-style: italic;
+    }
+    .rc-author { display: flex; align-items: center; gap: 1rem; }
+    .rc-av {
+      width: 44px; height: 44px; flex-shrink: 0;
+      background: linear-gradient(135deg, var(--blue), #0050AA);
+      display: flex; align-items: center; justify-content: center;
+      font-family: 'Exo 2', sans-serif;
+      font-weight: 800; font-size: .82rem; color: var(--white);
+      clip-path: polygon(50% 0%,100% 25%,100% 75%,50% 100%,0% 75%,0% 25%);
+      box-shadow: 0 0 16px rgba(10,132,255,.3);
+    }
+    .rc-name { font-family: 'Rajdhani', sans-serif; font-weight: 700; font-size: .9rem; letter-spacing: .04em; }
+    .rc-event { color: var(--muted); font-size: .74rem; margin-top: .15rem; }
+
+    /* ── ENQUIRY ── */
+    #enquiry { padding: 7rem 3.5rem; position: relative; overflow: hidden; }
+    .enq-watermark {
+      position: absolute; pointer-events: none; user-select: none;
+      font-family: 'Exo 2', sans-serif; font-weight: 900;
+      font-size: 18vw; letter-spacing: .06em;
+      color: rgba(10,132,255,.03);
+      top: 50%; right: -2rem; transform: translateY(-50%);
+    }
+    .enquiry-inner {
+      display: grid; grid-template-columns: .85fr 1.15fr;
+      gap: 6rem; align-items: start; position: relative; z-index: 1;
+    }
+    .enq-info h3 {
+      font-family: 'Exo 2', sans-serif;
+      font-size: 1.2rem; font-weight: 800; text-transform: uppercase;
+      letter-spacing: .08em; margin: 2.5rem 0 1.1rem;
+      color: rgba(232,234,250,.45);
+    }
+    .enq-row { display: flex; align-items: flex-start; gap: 1rem; margin-bottom: 1rem; }
+    .enq-icon { color: var(--blue-bright); font-size: .95rem; margin-top: 2px; flex-shrink: 0; }
+    .enq-txt { font-size: .87rem; color: var(--muted-light); line-height: 1.6; }
+
+    .form-box {
+      background: var(--charcoal-card); padding: 3rem;
+      border: 1px solid var(--charcoal-rim);
+      border-top: 2px solid var(--blue);
+      position: relative;
+      box-shadow: 0 0 30px rgba(10,132,255,.08);
+    }
+    /* HUD brackets on form */
+    .form-box::before, .form-box::after {
+      content: ''; position: absolute;
+      width: 14px; height: 14px;
+    }
+    .form-box::before {
+      bottom: 1rem; left: 1rem;
+      border-bottom: 1px solid var(--blue-border);
+      border-left: 1px solid var(--blue-border);
+    }
+    .form-box::after {
+      bottom: 1rem; right: 1rem;
+      border-bottom: 1px solid var(--blue-border);
+      border-right: 1px solid var(--blue-border);
+    }
+    .fb-title {
+      font-family: 'Exo 2', sans-serif;
+      font-size: 1.7rem; font-weight: 900; text-transform: uppercase;
+      letter-spacing: .06em; margin-bottom: .4rem;
+    }
+    .fb-sub { font-size: .82rem; color: var(--muted); margin-bottom: 2rem; }
+    .f-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+    .f-grp { margin-bottom: 1rem; }
+    .f-grp label {
+      display: block;
+      font-family: 'Rajdhani', sans-serif;
+      font-size: .65rem; font-weight: 700;
+      letter-spacing: .18em; text-transform: uppercase;
+      color: var(--muted); margin-bottom: .5rem;
+    }
+    .f-grp input,
+    .f-grp select,
+    .f-grp textarea {
+      width: 100%; background: var(--charcoal-mid);
+      border: 1px solid var(--charcoal-rim);
+      border-bottom: 1px solid rgba(10,132,255,.3);
+      color: var(--white); padding: .85rem 1rem;
+      font-family: 'Inter', sans-serif; font-size: .88rem; font-weight: 300;
+      transition: border-color .2s, background .2s, box-shadow .2s; outline: none;
+    }
+    .f-grp input:focus,
+    .f-grp select:focus,
+    .f-grp textarea:focus {
+      border-color: var(--blue);
+      background: rgba(10,132,255,.03);
+      box-shadow: 0 0 12px rgba(10,132,255,.12);
+    }
+    .f-grp select {
+      appearance: none; cursor: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%230A84FF'/%3E%3C/svg%3E");
+      background-repeat: no-repeat; background-position: right 1rem center;
+    }
+    .f-grp select option { background: #131318; }
+    .f-grp textarea { resize: vertical; min-height: 110px; }
+    .f-checks-label {
+      font-family: 'Rajdhani', sans-serif;
+      font-size: .65rem; font-weight: 700; letter-spacing: .18em;
+      text-transform: uppercase; color: var(--muted);
+      margin-bottom: .75rem; display: block;
+    }
+    .f-checks { display: flex; flex-wrap: wrap; gap: .65rem; margin-bottom: 1.5rem; }
+    .f-chk { display: flex; align-items: center; gap: .5rem; cursor: none; }
+    .f-chk input[type="checkbox"] { width: 14px; height: 14px; accent-color: var(--blue); cursor: none; }
+    .f-chk span { font-size: .8rem; color: var(--muted-light); }
+    .btn-submit {
+      width: 100%; background: var(--blue); color: var(--white); border: none;
+      padding: 1.1rem; cursor: none;
+      font-family: 'Rajdhani', sans-serif;
+      font-size: .82rem; font-weight: 700;
+      letter-spacing: .22em; text-transform: uppercase;
+      clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 14px 100%, 0 calc(100% - 14px));
+      box-shadow: 0 0 24px rgba(10,132,255,.35);
+      transition: background .25s, box-shadow .25s, transform .25s;
+    }
+    .btn-submit:hover {
+      background: var(--blue-bright);
+      box-shadow: 0 0 40px rgba(10,132,255,.55);
+      transform: translateY(-2px);
+    }
+    .form-success { display: none; text-align: center; padding: 4rem 2rem; }
+    .fs-icon {
+      font-size: 3.2rem; display: block; margin-bottom: 1rem;
+      filter: drop-shadow(0 0 16px var(--blue));
+      animation: floatUp 2s ease-in-out infinite;
+    }
+    @keyframes floatUp {
+      0%,100% { transform: translateY(0); }
+      50%      { transform: translateY(-8px); }
+    }
+    .form-success h3 {
+      font-family: 'Exo 2', sans-serif;
+      font-size: 1.8rem; font-weight: 900;
+      text-transform: uppercase; letter-spacing: .06em; margin-bottom: .6rem;
+    }
+    .form-success h3 span {
+      color: var(--blue-bright);
+      text-shadow: 0 0 20px rgba(10,132,255,.5);
+    }
+    .form-success p { color: var(--muted-light); font-size: .9rem; }
+
+    /* ── DIVIDER ── */
+    .blue-divider {
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--blue) 30%, var(--blue-bright) 50%, var(--blue) 70%, transparent);
+      box-shadow: 0 0 12px rgba(10,132,255,.3);
+      opacity: .5;
+    }
+
+    /* ── FOOTER ── */
+    footer {
+      background: var(--charcoal-mid);
+      border-top: 1px solid var(--blue-border);
+      padding: 2.5rem 3.5rem;
+      display: flex; align-items: center; justify-content: space-between;
+      flex-wrap: wrap; gap: 1rem;
+      box-shadow: 0 -4px 20px rgba(10,132,255,.06);
+    }
+    .footer-brand { display: flex; align-items: center; gap: .9rem; }
+    .footer-ox { font-size: 1.3rem; filter: drop-shadow(0 0 8px var(--blue)); }
+    .footer-name {
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 1rem; font-weight: 700;
+      letter-spacing: .14em; text-transform: uppercase;
+    }
+    .footer-name .blue { color: var(--blue-bright); }
+    .footer-copy { color: var(--muted); font-size: .75rem; }
+    .footer-links { display: flex; gap: 2rem; }
+    .footer-links a {
+      color: var(--muted); text-decoration: none; font-size: .75rem;
+      transition: color .2s, text-shadow .2s;
+    }
+    .footer-links a:hover { color: var(--blue-bright); text-shadow: 0 0 8px var(--blue); }
+
+    /* ── REVEAL ── */
+    .reveal {
+      opacity: 0; transform: translateY(24px);
+      transition: opacity .65s ease, transform .65s ease;
+    }
+    .reveal.visible { opacity: 1; transform: none; }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 960px) {
+      body { cursor: auto; }
+      .cursor, .cursor-ring { display: none; }
+      nav { padding: 1rem 1.5rem; }
+      .nav-links { display: none; }
+      #hero { grid-template-columns: 1fr; min-height: auto; }
+      .hero-right { display: none; }
+      .hero-left { padding: 7rem 1.5rem 3rem; }
+      .hero-stats { right:0; left:0; position:relative; height:auto; }
+      .services-head { flex-direction: column; align-items: flex-start; gap: 1rem; }
+      .services-sub { text-align: left; max-width: 100%; }
+      .services-grid { grid-template-columns: 1fr; }
+      #strength { grid-template-columns: 1fr; }
+      .strength-left, .strength-right { padding: 3.5rem 1.5rem; }
+      #services, #reviews, #enquiry { padding: 4rem 1.5rem; }
+      .enquiry-inner { grid-template-columns: 1fr; gap: 2.5rem; }
+      .f-row { grid-template-columns: 1fr; }
+      .form-box { padding: 2rem 1.5rem; }
+      footer { flex-direction: column; align-items: flex-start; padding: 2rem 1.5rem; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">
+    <span class="nav-ox">🐂</span>
+    <div class="nav-wordmark">Iron <span class="blue">Ox</span> Protection</div>
+  </div>
+  <ul class="nav-links">
+    <li><a href="#services">Services</a></li>
+    <li><a href="#strength">About</a></li>
+    <li><a href="#reviews">Reviews</a></li>
+    <li><a href="#enquiry">Contact</a></li>
+  </ul>
+  <a href="#enquiry" class="nav-cta">Get Protected</a>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-left">
+    <div class="hero-eyebrow">
+      <div class="eyebrow-scan"></div>
+      <span>Elite Event Protection</span>
+    </div>
+    <h1 class="hero-title">
+      <span class="ht-outline">UNMOVED.</span>
+      <span class="ht-solid">UNBROKEN.</span>
+      <span class="ht-blue">Online.</span>
+    </h1>
+    <p class="hero-sub">
+      Modern, commanding event security for weddings, bar &amp; bat mitzvahs, birthday parties, and community celebrations. Precision coverage — total peace of mind.
+    </p>
+    <div class="hero-btns">
+      <a href="#enquiry" class="btn-blue">Book Your Team</a>
+      <a href="#services" class="btn-ghost">Our Services</a>
+    </div>
+  </div>
+
+  <div class="hero-right">
+    <div class="hero-circuit"></div>
+    <div class="hero-streams"></div>
+    <div class="hero-glow-radial"></div>
+    <div class="hero-edge"></div>
+    <div class="hero-ox-bg" aria-hidden="true">🐂</div>
+    <div class="hero-hud">
+      <div class="hud-ring-outer">
+        <div class="hud-inner"><span>🐂</span></div>
+      </div>
+      <div class="hud-label">Iron Ox Protection</div>
+      <div class="hud-status"><span class="hud-dot"></span> System Active</div>
+    </div>
+    <div class="hero-ghost-word">IO</div>
+  </div>
+
+  <div class="hero-stats">
+    <div class="stat-box"><div class="stat-n">500+</div><div class="stat-l">Events Secured</div></div>
+    <div class="stat-box"><div class="stat-n">15+</div><div class="stat-l">Years Active</div></div>
+    <div class="stat-box"><div class="stat-n">SIA</div><div class="stat-l">Licensed</div></div>
+    <div class="stat-box"><div class="stat-n">24/7</div><div class="stat-l">Response Ready</div></div>
+  </div>
+</section>
+
+<!-- MARQUEE -->
+<div class="marquee-wrap" aria-hidden="true">
+  <div class="marquee-track">
+    <span class="m-item">Weddings</span><span class="m-sep">◈</span>
+    <span class="m-item">Bar Mitzvahs</span><span class="m-sep">◈</span>
+    <span class="m-item">Bat Mitzvahs</span><span class="m-sep">◈</span>
+    <span class="m-item">Birthday Parties</span><span class="m-sep">◈</span>
+    <span class="m-item">Private Events</span><span class="m-sep">◈</span>
+    <span class="m-item">Corporate Functions</span><span class="m-sep">◈</span>
+    <span class="m-item">Community Gatherings</span><span class="m-sep">◈</span>
+    <span class="m-item">Close Protection</span><span class="m-sep">◈</span>
+    <span class="m-item">Weddings</span><span class="m-sep">◈</span>
+    <span class="m-item">Bar Mitzvahs</span><span class="m-sep">◈</span>
+    <span class="m-item">Bat Mitzvahs</span><span class="m-sep">◈</span>
+    <span class="m-item">Birthday Parties</span><span class="m-sep">◈</span>
+    <span class="m-item">Private Events</span><span class="m-sep">◈</span>
+    <span class="m-item">Corporate Functions</span><span class="m-sep">◈</span>
+    <span class="m-item">Community Gatherings</span><span class="m-sep">◈</span>
+    <span class="m-item">Close Protection</span><span class="m-sep">◈</span>
+  </div>
+</div>
+
+<!-- SERVICES -->
+<section id="services">
+  <div class="services-head reveal">
+    <div>
+      <div class="eyebrow"><div class="e-scan"></div><span>What We Do</span></div>
+      <h2 class="s-title">Our <span class="s-outline">Services</span></h2>
+    </div>
+    <p class="services-sub">Precision-deployed protection for every occasion — modern, methodical, and always ready.</p>
+  </div>
+  <div class="services-grid reveal">
+    <div class="sc">
+      <div class="sc-pulse"></div>
+      <div class="sc-num">01</div>
+      <span class="sc-icon">💍</span>
+      <div class="sc-line"></div>
+      <div class="sc-name">Weddings</div>
+      <p class="sc-desc">Precision-deployed security that protects your guests, gifts, and venue — seamlessly, without overshadowing your day.</p>
+    </div>
+    <div class="sc">
+      <div class="sc-pulse"></div>
+      <div class="sc-num">02</div>
+      <span class="sc-icon">✡️</span>
+      <div class="sc-line"></div>
+      <div class="sc-name">Bar Mitzvahs</div>
+      <p class="sc-desc">Culturally aware, community-respectful coverage — steady and present for one of the most meaningful days in family life.</p>
+    </div>
+    <div class="sc">
+      <div class="sc-pulse"></div>
+      <div class="sc-num">03</div>
+      <span class="sc-icon">🕍</span>
+      <div class="sc-line"></div>
+      <div class="sc-name">Bat Mitzvahs</div>
+      <p class="sc-desc">A safe, secure environment for the whole family — built thoughtfully around the young person at the heart of the celebration.</p>
+    </div>
+    <div class="sc">
+      <div class="sc-pulse"></div>
+      <div class="sc-num">04</div>
+      <span class="sc-icon">🎂</span>
+      <div class="sc-line"></div>
+      <div class="sc-name">Birthday Parties</div>
+      <p class="sc-desc">From intimate gatherings to large milestone events — complete crowd management and access control from start to finish.</p>
+    </div>
+    <div class="sc">
+      <div class="sc-pulse"></div>
+      <div class="sc-num">05</div>
+      <span class="sc-icon">🏛️</span>
+      <div class="sc-line"></div>
+      <div class="sc-name">Community Events</div>
+      <p class="sc-desc">Trusted by community organisations for galas, fundraisers, religious events, and large-scale public-facing celebrations.</p>
+    </div>
+    <div class="sc">
+      <div class="sc-pulse"></div>
+      <div class="sc-num">06</div>
+      <span class="sc-icon">🛡️</span>
+      <div class="sc-line"></div>
+      <div class="sc-name">Close Protection</div>
+      <p class="sc-desc">Dedicated personal protection officers for VIP guests, high-profile attendees, or anyone requiring a higher tier of cover.</p>
+    </div>
+  </div>
+</section>
+
+<div class="blue-divider"></div>
+
+<!-- STRENGTH -->
+<section id="strength">
+  <div class="strength-left">
+    <div class="scan-lines"></div>
+    <div class="strength-glow"></div>
+    <div class="hud-corner hud-tl"></div>
+    <div class="hud-corner hud-tr"></div>
+    <div class="hud-corner hud-bl"></div>
+    <div class="hud-corner hud-br"></div>
+    <div class="strength-big">
+      <span class="sb-white">Solid</span>
+      <span class="sb-ghost">as</span>
+      <span class="sb-blue">Iron.</span>
+      <span class="sb-white">Sharp</span>
+      <span class="sb-ghost">as</span>
+      <span class="sb-blue">Steel.</span>
+    </div>
+    <div class="strength-ox-deco" aria-hidden="true">🐂</div>
+  </div>
+  <div class="strength-right">
+    <div class="eyebrow"><div class="e-scan"></div><span>Why Iron Ox</span></div>
+    <h2 class="s-title">Built to <span class="s-outline">Command</span></h2>
+    <div class="strength-features reveal">
+      <div class="sf">
+        <div class="sf-icon">I</div>
+        <div class="sf-text">
+          <h4>SIA Licensed & Fully Insured</h4>
+          <p>Every officer holds a valid SIA licence. Fully insured and compliant with all UK security legislation.</p>
+        </div>
+      </div>
+      <div class="sf">
+        <div class="sf-icon">II</div>
+        <div class="sf-text">
+          <h4>Bespoke Security Planning</h4>
+          <p>Every event gets its own risk assessment and personalised security plan — no templates, no shortcuts.</p>
+        </div>
+      </div>
+      <div class="sf">
+        <div class="sf-icon">III</div>
+        <div class="sf-text">
+          <h4>Community-Centred Approach</h4>
+          <p>We integrate with your guests — calm, trusted, and reassuring from arrival to final farewell.</p>
+        </div>
+      </div>
+      <div class="sf">
+        <div class="sf-icon">IV</div>
+        <div class="sf-text">
+          <h4>Discreet & Professional</h4>
+          <p>Commanding presence, quiet authority. Alert enough to respond — composed enough never to disrupt.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="blue-divider"></div>
+
+<!-- REVIEWS -->
+<section id="reviews">
+  <div class="reviews-header reveal">
+    <div class="eyebrow"><div class="e-scan"></div><span>Testimonials</span></div>
+    <h2 class="s-title">What Clients <span class="s-outline">Say</span></h2>
+  </div>
+  <div class="reviews-grid reveal">
+    <div class="rc">
+      <div class="rc-badge">🐂 Bar Mitzvah</div>
+      <div class="rc-stars">★★★★★</div>
+      <p class="rc-text">Professional, respectful, and completely unobtrusive. They let us celebrate without a single worry — I'd recommend Iron Ox to anyone in our community without hesitation.</p>
+      <div class="rc-author">
+        <div class="rc-av">SL</div>
+        <div>
+          <div class="rc-name">Sarah Levy</div>
+          <div class="rc-event">North London</div>
+        </div>
+      </div>
+    </div>
+    <div class="rc">
+      <div class="rc-badge">🐂 Wedding</div>
+      <div class="rc-stars">★★★★★</div>
+      <p class="rc-text">Over 300 guests and I felt completely at ease the entire time. Iron Ox were sharp, calm, and totally on top of everything. Couldn't have asked for more.</p>
+      <div class="rc-author">
+        <div class="rc-av">RP</div>
+        <div>
+          <div class="rc-name">Rebecca & Daniel Pearlman</div>
+          <div class="rc-event">Hertfordshire</div>
+        </div>
+      </div>
+    </div>
+    <div class="rc">
+      <div class="rc-badge">🐂 Community Gala</div>
+      <div class="rc-stars">★★★★★</div>
+      <p class="rc-text">Three years of consistent excellence. They show up prepared, operate seamlessly, and never let you down. Utterly dependable — our gala wouldn't be the same without them.</p>
+      <div class="rc-author">
+        <div class="rc-av">MK</div>
+        <div>
+          <div class="rc-name">Mark Klein</div>
+          <div class="rc-event">Annual Community Gala</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="blue-divider"></div>
+
+<!-- ENQUIRY -->
+<section id="enquiry">
+  <div class="enq-watermark" aria-hidden="true">OX</div>
+  <div class="enquiry-inner">
+    <div class="enq-info reveal">
+      <div class="eyebrow"><div class="e-scan"></div><span>Get In Touch</span></div>
+      <h2 class="s-title">Request a <span class="s-outline">Quote</span></h2>
+      <p style="color:var(--muted-light);font-size:.9rem;line-height:1.8;margin-top:1.2rem;">
+        Tell us about your event and we'll respond within 24 hours with a no-obligation personalised quote and security plan.
+      </p>
+      <h3>Contact Details</h3>
+      <div class="enq-row">
+        <span class="enq-icon">📞</span>
+        <div class="enq-txt">+44 (0) 000 000 0000<br>Mon–Fri, 9am–6pm</div>
+      </div>
+      <div class="enq-row">
+        <span class="enq-icon">✉️</span>
+        <div class="enq-txt">info@ironoxprotection.co.uk</div>
+      </div>
+      <div class="enq-row">
+        <span class="enq-icon">📍</span>
+        <div class="enq-txt">London &amp; surrounding areas</div>
+      </div>
+    </div>
+
+    <div class="form-box reveal">
+      <div class="fb-title">Enquiry Form</div>
+      <p class="fb-sub">We respond within 24 hours — no obligation.</p>
+      <form id="enquiryForm">
+        <div class="f-row">
+          <div class="f-grp">
+            <label>First Name *</label>
+            <input type="text" placeholder="Jane" required/>
+          </div>
+          <div class="f-grp">
+            <label>Last Name *</label>
+            <input type="text" placeholder="Smith" required/>
+          </div>
+        </div>
+        <div class="f-row">
+          <div class="f-grp">
+            <label>Email Address *</label>
+            <input type="email" placeholder="jane@example.com" required/>
+          </div>
+          <div class="f-grp">
+            <label>Phone Number</label>
+            <input type="tel" placeholder="+44 7000 000000"/>
+          </div>
+        </div>
+        <div class="f-grp">
+          <label>Type of Event *</label>
+          <select required>
+            <option value="" disabled selected>Select event type</option>
+            <option>Wedding</option>
+            <option>Bar Mitzvah</option>
+            <option>Bat Mitzvah</option>
+            <option>Birthday Party</option>
+            <option>Corporate / Community Event</option>
+            <option>Private Party</option>
+            <option>Close Protection</option>
+            <option>Other</option>
+          </select>
+        </div>
+        <div class="f-row">
+          <div class="f-grp">
+            <label>Event Date *</label>
+            <input type="date" required/>
+          </div>
+          <div class="f-grp">
+            <label>Estimated Guest Count</label>
+            <select>
+              <option value="" disabled selected>Select range</option>
+              <option>Under 50</option>
+              <option>50–100</option>
+              <option>100–200</option>
+              <option>200–500</option>
+              <option>500+</option>
+            </select>
+          </div>
+        </div>
+        <div class="f-grp">
+          <label>Venue / Location *</label>
+          <input type="text" placeholder="Venue name and city" required/>
+        </div>
+        <div class="f-grp">
+          <span class="f-checks-label">Services Required</span>
+          <div class="f-checks">
+            <label class="f-chk"><input type="checkbox"><span>Door Staff</span></label>
+            <label class="f-chk"><input type="checkbox"><span>Crowd Management</span></label>
+            <label class="f-chk"><input type="checkbox"><span>Access Control</span></label>
+            <label class="f-chk"><input type="checkbox"><span>Close Protection</span></label>
+            <label class="f-chk"><input type="checkbox"><span>CCTV Monitoring</span></label>
+            <label class="f-chk"><input type="checkbox"><span>Patrol Officers</span></label>
+          </div>
+        </div>
+        <div class="f-grp">
+          <label>Additional Details</label>
+          <textarea placeholder="Any specific concerns, requirements, or questions..."></textarea>
+        </div>
+        <button type="submit" class="btn-submit">Submit Enquiry →</button>
+      </form>
+      <div class="form-success" id="formSuccess">
+        <span class="fs-icon">🐂</span>
+        <h3>Enquiry <span>Received</span></h3>
+        <p>Iron Ox is online. We'll be in touch within 24 hours.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-brand">
+    <span class="footer-ox">🐂</span>
+    <div class="footer-name">Iron <span class="blue">Ox</span> Protection</div>
+  </div>
+  <div class="footer-copy">© 2026 Iron Ox Protection. All rights reserved. SIA Licensed.</div>
+  <div class="footer-links">
+    <a href="#">Privacy Policy</a>
+    <a href="#">Terms of Service</a>
+    <a href="#enquiry">Contact</a>
+  </div>
+</footer>
+
+<script>
+  // Custom cursor
+  const cursor = document.getElementById('cursor');
+  const ring   = document.getElementById('cursorRing');
+  let mx=0,my=0,rx=0,ry=0;
+  document.addEventListener('mousemove', e => { mx=e.clientX; my=e.clientY; });
+  (function tick(){
+    cursor.style.left=mx+'px'; cursor.style.top=my+'px';
+    rx+=(mx-rx)*.1; ry+=(my-ry)*.1;
+    ring.style.left=rx+'px'; ring.style.top=ry+'px';
+    requestAnimationFrame(tick);
+  })();
+  document.querySelectorAll('a,button,.sc,.rc').forEach(el=>{
+    el.addEventListener('mouseenter',()=>{ cursor.style.width='16px'; cursor.style.height='16px'; ring.style.width='50px'; ring.style.height='50px'; });
+    el.addEventListener('mouseleave',()=>{ cursor.style.width='8px'; cursor.style.height='8px'; ring.style.width='34px'; ring.style.height='34px'; });
+  });
+
+  // Scroll reveal
+  const obs=new IntersectionObserver(entries=>{
+    entries.forEach(e=>{ if(e.isIntersecting) e.target.classList.add('visible'); });
+  },{threshold:0.1});
+  document.querySelectorAll('.reveal').forEach(r=>obs.observe(r));
+
+  // Form
+  document.getElementById('enquiryForm').addEventListener('submit',function(e){
+    e.preventDefault();
+    this.style.display='none';
+    document.getElementById('formSuccess').style.display='block';
+  });
+</script>
+</body>
+</html>
